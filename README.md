@@ -5,7 +5,7 @@
 - **Feature Plan:** [docs/final/feature-plan.md](./docs/final/feature-plan.md)
 - **Architecture & Design Diagrams:** [architecture.puml](./design/final/architecture.puml) | [data-model.puml](./design/final/data-model.puml) | [sequence.puml](./design/final/sequence.puml)
 - **AI Prompt Log:** [AI_LOG.md](./AI_LOG.md)
-- **Pull Request:** [Link to your PR — add right after opening it]
+- **Pull Request:** [https://github.com/Zein05/cis285-final-zeinram/pull/1]
 
 ### How to Try It
 1. Create a Codespace on the `main` branch and wait for setup to finish.
