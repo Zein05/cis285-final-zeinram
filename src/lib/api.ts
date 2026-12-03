@@ -112,6 +112,58 @@ export async function createExpense(
   })
 }
 
+export class ExpenseCommentExpenseNotFoundError extends Error {
+  constructor() {
+    super('Expense not found')
+    this.name = 'ExpenseCommentExpenseNotFoundError'
+  }
+}
+
+export class ExpenseCommentAuthorNotFoundError extends Error {
+  constructor() {
+    super('Comment author is not a participant in this group')
+    this.name = 'ExpenseCommentAuthorNotFoundError'
+  }
+}
+
+export async function getExpenseComments(groupId: string, expenseId: string) {
+  const expense = await prisma.expense.findFirst({
+    where: { id: expenseId, groupId },
+    select: {
+      comments: {
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        include: { author: { select: { id: true, name: true } } },
+      },
+    },
+  })
+  if (!expense) throw new ExpenseCommentExpenseNotFoundError()
+  return expense.comments
+}
+
+export async function createExpenseComment(
+  groupId: string,
+  expenseId: string,
+  participantId: string,
+  content: string,
+) {
+  const expense = await prisma.expense.findFirst({
+    where: { id: expenseId, groupId },
+    select: { id: true },
+  })
+  if (!expense) throw new ExpenseCommentExpenseNotFoundError()
+
+  const author = await prisma.participant.findFirst({
+    where: { id: participantId, groupId },
+    select: { id: true },
+  })
+  if (!author) throw new ExpenseCommentAuthorNotFoundError()
+
+  await prisma.expenseComment.create({
+    data: { id: randomId(), expenseId, authorId: author.id, content },
+  })
+  return getExpenseComments(groupId, expenseId)
+}
+
 export async function deleteExpense(
   groupId: string,
   expenseId: string,

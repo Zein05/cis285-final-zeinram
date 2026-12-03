@@ -36,3 +36,18 @@ Note:
 Gemini reviewed docs/final/feature-plan.md to verify rubric alignment, UI wireframe completeness, and randomId() consistency.
 
 
+Prompt 5 (for Implementation, Migration, Seed Script & Tests):
+You are working in a GitHub Codespace on my copy of Spliit (Next.js, TypeScript, tRPC, Prisma, PostgreSQL), on the current branch feature/zeinram-final. Do not create branches. Do not commit or push.
+Read docs/final/feature-plan.md, then inspect the files it lists. Implement the Expense Comments feature exactly as planned:
+- Follow existing patterns: tRPC procedures in src/trpc/routers, zod validation in src/lib/schemas.ts, shadcn/ui components, and UI text in messages/en-US.json.
+- Update prisma/schema.prisma with ExpenseComment (using randomId() for IDs as planned) and create the migration yourself using: npx prisma migrate dev --name add_expense_comments. Never edit old migrations.
+- Validate all inputs on the server (ensuring group, expense, and author participant all match the same group). Do not modify .devcontainer/.
+- Write at least 3 Jest unit tests (*.test.ts next to the new code, e.g., testing schema validation, scoped comment creation/listing, and invalid participant/expense rejection), run them, and make them pass.
+- Add an idempotent script "seed:demo" in package.json (using upsert so it can be run multiple times safely) that creates a demo group with id "final-demo", 3 participants, and a few expenses that include sample comments showcasing the feature.
+Then run npm test and npm run check-types, fix any problems you caused, and report what you changed and the test results. Do not claim a test passed unless you ran it.
+Finally, add a "Test results" table (columns: Requirement | Test | Pass/Fail) to docs/final/feature-plan.md mapping FR-01 through FR-04 and NFR-01 to your tests, and list the files I need to commit.
+
+Codex Output:
+Implemented ExpenseComment Prisma model + add_expense_comments migration, tRPC comments.list/comments.create procedures, ExpenseComments UI panel on the edit expense page, idempotent npm run seed:demo script, 3+ Jest unit tests, and updated docs/final/feature-plan.md with the Test Results table
+
+

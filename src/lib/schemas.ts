@@ -226,6 +226,16 @@ export type ExpenseFormValues = z.output<typeof expenseFormSchema>
 // operates on these values; the resolver produces ExpenseFormValues on submit.
 export type ExpenseFormInput = z.input<typeof expenseFormSchema>
 
+export const expenseCommentListSchema = z.object({
+  groupId: z.string().min(1).max(64),
+  expenseId: z.string().min(1).max(64),
+})
+
+export const expenseCommentCreateSchema = expenseCommentListSchema.extend({
+  participantId: z.string().min(1).max(64),
+  content: z.string().trim().min(1).max(500),
+})
+
 export type SplittingOptions = {
   // Used for saving default splitting options in localStorage
   splitMode: SplitMode

@@ -16,8 +16,9 @@ The existing add-expense request starts at `src/app/groups/[groupId]/expenses/cr
 - `src/trpc/routers/groups/expenses/index.ts` — assembles expense procedures; register a nested comments router with list and create procedures.
 - `src/app/groups/[groupId]/expenses/edit-expense-form.tsx` — loads edit-page data and wires existing expense mutations; render a separate comment panel alongside the existing expense form and pass its group and expense identifiers.
 - `messages/en-US.json` — supplies English UI strings; add labels, empty state, validation/error and submission text for comments. Other locale files can fall back to English until translations are provided.
+- `package.json` — defines project scripts; add the idempotent `seed:demo` command.
 
-New implementation files planned: `prisma/migrations/<timestamp>_add_expense_comments/migration.sql`; `src/trpc/routers/groups/expenses/comments/index.ts`; `src/trpc/routers/groups/expenses/comments/list.procedure.ts`; `src/trpc/routers/groups/expenses/comments/create.procedure.ts`; and `src/app/groups/[groupId]/expenses/expense-comments.tsx`. The migration is named `add_expense_comments` and adds the table, foreign keys, cascade behavior and query index. No existing API is replaced.
+New implementation files: `prisma/migrations/20261203190252_add_expense_comments/migration.sql`; `src/trpc/routers/groups/expenses/comments/index.ts`; `src/trpc/routers/groups/expenses/comments/list.procedure.ts`; `src/trpc/routers/groups/expenses/comments/create.procedure.ts`; `src/app/groups/[groupId]/expenses/expense-comments.tsx`; `src/lib/expense-comments.test.ts`; and `src/scripts/seedDemo.ts`. The migration adds the table, foreign keys, cascade behavior and query index. No existing API is replaced.
 
 ## 3. Requirements
 
@@ -75,3 +76,15 @@ Add `comments ExpenseComment[]` to `Expense` and `expenseComments ExpenseComment
 ```
 
 The interaction sequence, from UI submission through tRPC/Zod, Prisma insertion, and returning the refreshed list, is shown in [`design/final/sequence.puml`](../../design/final/sequence.puml).
+
+## Test results
+
+| Requirement | Test                                                                                                                                    | Pass/Fail |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| FR-01       | `src/lib/expense-comments.test.ts` — scoped listing returns ordered comments with author and timestamp fields                           | Pass      |
+| FR-02       | `src/lib/expense-comments.test.ts` — successful comment creation returns the refreshed list                                             | Pass      |
+| FR-03       | `src/lib/expense-comments.test.ts` — schema rejects blank/overlong input and data layer rejects an author outside the group             | Pass      |
+| FR-04       | `src/lib/expense-comments.test.ts` — mismatched group is rejected for both list and create before insertion                             | Pass      |
+| NFR-01      | `src/lib/expense-comments.test.ts` — listing uses one scoped ordered relation query; existing `src/lib/api.test.ts` regression coverage | Pass      |
+
+Verification run: `npm test` passed (44 suites, 522 tests across both configured timezone projects); `npm run check-types` passed; `npx prisma migrate dev --name add_expense_comments` applied the migration. `npm run seed:demo` passed twice against the configured PostgreSQL database, confirming the upsert-based seed can be rerun. The new UI is wired to the tested list/create procedures; no browser UI test was added.
