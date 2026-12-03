@@ -1,0 +1,70 @@
+@startuml SpliitArchitecture
+!theme plain
+left to right direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "User" as User
+component "Browser" as Browser
+
+package "Next.js App Router (src/app/)" as App {
+  component "Page and layout routes\nServer Components" as Pages
+  component "Interactive page components\nClient Components" as ClientComponents
+  component "Shared UI components\nsrc/components/" as UIComponents
+  component "Next.js route handlers\n/api/trpc, exports, upload, health, cron" as RouteHandlers
+}
+
+package "tRPC API (src/trpc/)" as TRPC {
+  component "Browser tRPC + React Query\nTRPCProvider / httpBatchLink" as TRPCClient
+  component "Fetch adapter\n/api/trpc/[trpc]" as TRPCHandler
+  component "App router\ngroups, categories" as AppRouter
+  component "Group procedures\nexpenses, balances, stats, activity" as Procedures
+  component "tRPC initialization\ncontext, baseProcedure" as TRPCInit
+}
+
+package "Shared logic and validation (src/lib/)" as Lib {
+  component "schemas.ts\nZod form validation + transforms" as Schemas
+  component "api.ts\nGroup/expense data operations" as DataAPI
+  component "Domain logic\nbalances, shares, totals, recurrence, currency" as DomainLogic
+  component "Other shared services\nenv, health, deletion, analytics" as SharedServices
+  component "prisma.ts\nPrismaClient + PostgreSQL adapter" as PrismaSetup
+}
+
+component "Prisma ORM\nGenerated Prisma Client" as Prisma
+component "PostgreSQL\nGroup, Participant, Expense,\nCategory, Activity, related records" as PostgreSQL <<database>>
+
+User --> Browser : uses
+Browser --> Pages : requests routes / receives rendered UI
+Pages --> ClientComponents : renders interactive UI
+Pages --> UIComponents : renders shared controls
+ClientComponents --> UIComponents : composes UI
+
+ClientComponents --> TRPCClient : queries and mutations
+TRPCClient --> TRPCHandler : HTTP POST/GET\n/api/trpc (batched)
+RouteHandlers --> TRPCHandler : dispatches tRPC requests
+TRPCHandler --> AppRouter : resolves procedure
+AppRouter --> Procedures : routes groups/categories calls
+TRPCHandler --> TRPCInit : creates request context
+Procedures --> Schemas : validates inputs\n(shared Zod schemas)
+ClientComponents --> Schemas : validates forms\n(shared form schemas)
+Pages --> DataAPI : server-side reads / page data
+Pages --> SharedServices : server-side helpers
+Procedures --> DataAPI : invokes shared data operations
+Procedures --> DomainLogic : computes domain results
+DataAPI --> DomainLogic : applies shared calculations
+DataAPI --> PrismaSetup : database operations
+SharedServices --> PrismaSetup : health / deletion queries
+RouteHandlers --> PrismaSetup : direct route-handler queries
+PrismaSetup --> Prisma : constructs client with pg adapter
+Prisma --> PostgreSQL : SQL reads and writes
+
+note right of PostgreSQL
+  Structure and relations are defined in
+  prisma/schema.prisma (PostgreSQL datasource).
+end note
+note bottom of Schemas
+  Schemas are used both by forms and tRPC
+  procedures to keep input rules consistent.
+end note
+@enduml

@@ -1,0 +1,127 @@
+@startuml SpliitDataModel
+!theme plain
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class Group {
+  +id: String <<PK>>
+  +name: String
+  +information: String? [@db.Text]
+  +currency: String = "$"
+  +currencyCode: String?
+  +createdAt: DateTime = now()
+  +deleteAt: DateTime?
+}
+
+class Participant {
+  +id: String <<PK>>
+  +name: String
+  +groupId: String <<FK>>
+}
+
+class Category {
+  +id: Int <<PK>> [autoincrement]
+  +grouping: String
+  +name: String
+}
+
+class Expense {
+  +id: String <<PK>>
+  +groupId: String <<FK>>
+  +expenseDate: DateTime = CURRENT_DATE [@db.Date]
+  +title: String
+  +categoryId: Int = 0 <<FK>>
+  +amount: Int
+  +originalAmount: Int?
+  +originalCurrency: String?
+  +conversionRate: Decimal?
+  +paidById: String <<FK>>
+  +isReimbursement: Boolean = false
+  +splitMode: SplitMode = EVENLY
+  +createdAt: DateTime = now()
+  +notes: String?
+  +recurrenceRule: RecurrenceRule? = NONE
+  +recurringExpenseLinkId: String?
+}
+
+class ExpensePaidFor {
+  +expenseId: String <<PK, FK>>
+  +participantId: String <<PK, FK>>
+  +shares: Int = 1
+}
+
+class ExpenseDocument {
+  +id: String <<PK>>
+  +url: String
+  +width: Int
+  +height: Int
+  +expenseId: String? <<FK>>
+}
+
+class RecurringExpenseLink {
+  +id: String <<PK>>
+  +groupId: String
+  +currentFrameExpenseId: String <<FK, UNIQUE>>
+  +nextExpenseCreatedAt: DateTime?
+  +nextExpenseDate: DateTime
+  +anchorDay: Int?
+}
+
+class Activity {
+  +id: String <<PK>>
+  +groupId: String <<FK>>
+  +time: DateTime = now()
+  +activityType: ActivityType
+  +participantId: String?
+  +expenseId: String?
+  +data: String?
+}
+
+enum SplitMode {
+  EVENLY
+  BY_SHARES
+  BY_PERCENTAGE
+  BY_AMOUNT
+}
+
+enum RecurrenceRule {
+  NONE
+  DAILY
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum ActivityType {
+  UPDATE_GROUP
+  CREATE_EXPENSE
+  UPDATE_EXPENSE
+  DELETE_EXPENSE
+  SCHEDULE_GROUP_DELETION
+  RESTORE_GROUP
+}
+
+Group "1" -- "0..*" Participant : participants / group\n(onDelete: Cascade)
+Group "1" -- "0..*" Expense : expenses / group\n(onDelete: Cascade)
+Group "1" -- "0..*" Activity : activities / group\n(onDelete: Cascade)
+Participant "1" -- "0..*" Expense : expensesPaidBy / paidBy\n(onDelete: Cascade)
+Category "0..1" -- "0..*" Expense : category / Expense
+Expense "1" -- "0..*" ExpensePaidFor : paidFor / expense\n(onDelete: Cascade)
+Participant "1" -- "0..*" ExpensePaidFor : expensesPaidFor / participant\n(onDelete: Cascade)
+Expense "1" -- "0..*" ExpenseDocument : documents / Expense\n(optional relation)
+Expense "1" -- "0..1" RecurringExpenseLink : recurringExpenseLink / currentFrameExpense\n(currentFrameExpenseId unique, onDelete: Cascade)
+
+note bottom of RecurringExpenseLink
+  groupId is a scalar field with an index;
+  the schema declares no Group relation for it.
+end note
+note bottom of Activity
+  participantId and expenseId are optional scalar fields;
+  the schema declares no Participant or Expense relation for them.
+end note
+note bottom of Expense
+  paidFor and documents are relation collections.
+  The diagram includes only declared Prisma relations.
+end note
+@enduml
