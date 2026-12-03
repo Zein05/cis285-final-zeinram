@@ -1,0 +1,41 @@
+@startuml ExpenseCommentSubmission
+!theme plain
+autonumber
+
+title Add an expense comment
+
+actor Participant
+boundary "Expense edit UI\nExpenseComments" as UI
+participant "tRPC React client\nhttpBatchLink" as Client
+participant "Next.js tRPC route\n/api/trpc/[trpc]" as Route
+control "Expense comments procedure\ncreate" as Procedure
+control "Zod\nexpenseCommentCreateSchema" as Zod
+control "Shared comment data logic" as Logic
+database "Prisma Client" as Prisma
+database "PostgreSQL" as DB
+
+Participant -> UI: Enter comment and submit
+UI -> Client: create.mutateAsync({groupId, expenseId, participantId, content})
+Client -> Route: POST /api/trpc/groups.expenses.comments.create
+Route -> Procedure: dispatch mutation
+Procedure -> Zod: parse and validate input
+Zod --> Procedure: validated input
+Procedure -> Logic: createExpenseComment(...)
+Logic -> Prisma: verify expense/group and participant membership
+Prisma -> DB: SELECT expense and participant membership
+DB --> Prisma: matching records
+Prisma --> Logic: verified scope
+Logic -> Prisma: expenseComment.create(...)
+Prisma -> DB: INSERT ExpenseComment
+DB --> Prisma: inserted comment
+Prisma --> Logic: inserted comment
+Logic -> Prisma: findMany comments ordered by createdAt
+Prisma -> DB: SELECT comments with author names
+DB --> Prisma: ordered comment list
+Prisma --> Logic: comments
+Logic --> Procedure: updated comments
+Procedure --> Route: return {comments}
+Route --> Client: tRPC response
+Client --> UI: updated comment list
+UI --> Participant: Render author, timestamp, and comment
+@enduml

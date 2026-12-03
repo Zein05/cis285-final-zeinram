@@ -19,3 +19,20 @@ Codex Output:
 Identified the exact React form component, tRPC mutation, Zod validation schema, and Prisma database write files, plus drafted the explanations for Section 1 of the feature plan.
 
 
+Prompt 4 (for Feature Plan & Sequence Diagram):
+We are adding an "Expense comments" feature to Spliit: on the expense edit page, participants can add and view short comments, each displaying the author's name and timestamp. First, inspect the existing codebase—specifically prisma/schema.prisma, the expense edit page under src/app/groups/[groupId]/expenses/[expenseId]/edit/, the tRPC expense router under src/trpc/routers/, and src/lib/schemas.ts. Then create two files:
+1. design/final/sequence.puml: A valid PlantUML sequence diagram showing a participant submitting a new expense comment from the UI -> tRPC mutation -> Zod validation -> Prisma database insert -> returning the updated comment list to the UI.
+2. docs/final/feature-plan.md: A detailed 2–3 page feature plan following this exact outline:
+# Feature plan: Expense Comments
+## 1. Existing system (Part A) (Include a one-paragraph explanation of design/final/architecture.puml, a one-paragraph explanation of design/final/data-model.puml, and the end-to-end request trace of "add an expense" from the React form to the database naming the actual files.)
+## 2. Existing code I will change (List the exact existing files we will modify and one sentence on what each file does.)
+## 3. Requirements (Include FR-01 through FR-04 with Given / When / Then acceptance criteria, NFR-01 for backwards compatibility/performance, and an Out of scope list such as editing/deleting comments, file attachments, or rich-text markdown.)
+## 4. Design (Specify the new ExpenseComment Prisma model, fields, relations, and planned migration name e.g. add_expense_comments; the new tRPC procedures and Zod input validation; the UI changes on the expense edit page including an ASCII wireframe sketch; and a reference to design/final/sequence.puml.)
+
+Codex Output:
+Generated docs/final/feature-plan.md (covering existing system trace, impacted files, FR-01–FR-04, NFR-01, and full-stack design) and design/final/sequence.puml
+
+Note:
+Gemini reviewed docs/final/feature-plan.md to verify rubric alignment, UI wireframe completeness, and randomId() consistency.
+
+
