@@ -1,3 +1,23 @@
+# CIS 285 Final Project
+
+- **Student:** Zein Rammal ('zeinram')
+- **Feature:** Expense Comments — Participants can add and view timestamped comments on the expense edit page.
+- **Feature Plan:** [docs/final/feature-plan.md](./docs/final/feature-plan.md)
+- **Architecture & Design Diagrams:** [architecture.puml](./design/final/architecture.puml) | [data-model.puml](./design/final/data-model.puml) | [sequence.puml](./design/final/sequence.puml)
+- **AI Prompt Log:** [AI_LOG.md](./AI_LOG.md)
+- **Pull Request:** [Link to your PR — add right after opening it]
+
+### How to Try It
+1. Create a Codespace on the `main` branch and wait for setup to finish.
+2. *(If not seeded automatically)* Run `npm run seed:demo` in the terminal to populate the demo group.
+3. Open **Port 3000** in your browser and navigate to `/groups/final-demo`.
+4. Select an active participant, click on any expense to open its **Edit** page, view existing comments, and post a new comment.
+
+### Credits
+Built on top of [Spliit](https://github.com), an open-source expense-sharing web application (see [LICENSE](./LICENSE)).
+
+---
+
 # CIS 285 Final Project Starter (Spliit)
 
 This repository is the **starter template** for the CIS 285 Software Engineering Tools final project at the University of Michigan–Dearborn. It contains [Spliit](https://github.com/spliit-app/spliit) (MIT License, by Sebastien Castiel and contributors), copied from upstream commit [`f293974`](https://github.com/spliit-app/spliit/commit/f293974bb3f0da063c1ced76a4abeb48eddee1e3) (Nov 12, 2026), plus a dev container set up for GitHub Codespaces.
