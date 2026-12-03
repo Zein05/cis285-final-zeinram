@@ -56,6 +56,19 @@
     "yourBalance": "Your balance:",
     "notInvolved": "You are not involved"
   },
+  "ExpenseComments": {
+    "title": "Comments",
+    "loading": "Loading comments…",
+    "loadError": "Comments could not be loaded. Please try again.",
+    "empty": "No comments yet.",
+    "inputLabel": "Add a comment",
+    "placeholder": "Write a comment…",
+    "characterCount": "{count} / 500",
+    "submit": "Add comment",
+    "submitting": "Adding comment…",
+    "submitError": "Your comment could not be added. Please try again.",
+    "selectUser": "Select who you are in the group before commenting."
+  },
   "Groups": {
     "myGroups": "My groups",
     "create": "Create",
